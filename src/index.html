@@ -37,7 +37,7 @@
           'theme': {
             'type': 'radio-button',
             'options': ['auto', 'vs-light', 'vs-dark'],
-            'hint': 'Editor colours; auto follows the light/dark setting of each device'
+            'hint': 'Editor colours; auto follows the light or dark theme of the classroom'
           },
           'synchronize': {
             'type': 'boolean',
@@ -71,6 +71,11 @@
       rel="stylesheet"
       href="https://edrys-labs.github.io/module/vendor/open-iconic/css/open-iconic.min.css"
     />
+    <!-- The shared look of edrys-Lite modules, in the classroom's theme -->
+    <link
+      rel="stylesheet"
+      href="https://edrys-labs.github.io/module/edrys-module.css"
+    />
     <!-- Module styles -->
     <link rel="stylesheet" href="./editor.css" />
   </head>
@@ -80,8 +85,8 @@
     <div id="tabs" role="tablist" aria-label="Files" hidden></div>
     <div id="editor"></div>
 
-    <div id="controls">
-      <button id="btn-execute">
+    <div id="controls" class="edrys-footer">
+      <button id="btn-execute" class="primary">
         <span class="oi" data-glyph="media-play" aria-hidden="true"></span> Execute
       </button>
       <button id="btn-reset" hidden>

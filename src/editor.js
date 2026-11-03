@@ -76,15 +76,49 @@ const isMultiFile = () => files.length > 0 && files[0].name !== null
 
 const darkScheme = window.matchMedia?.('(prefers-color-scheme: dark)')
 
-// `auto` (or anything else) follows the device's light/dark setting.
+// `auto` (or anything else) follows the classroom's light or dark theme (the
+// device's when the page is opened on its own), in the classroom's colours.
+// vs-light and vs-dark are Monaco's own themes, whatever the classroom uses.
 function resolveTheme() {
   if (cfg.theme === 'vs-dark' || cfg.theme === 'vs-light') return cfg.theme
-  return darkScheme?.matches ? 'vs-dark' : 'vs-light'
+  const classroom = document.documentElement.dataset.theme || (darkScheme?.matches ? 'dark' : 'light')
+  return classroom === 'dark' ? 'edrys-dark' : 'edrys-light'
+}
+
+// Monaco takes colours as hex: read them from edrys-module.css (--edrys-*),
+// which has the values of the classroom's current theme.
+function defineEdrysTheme(name) {
+  const css = getComputedStyle(document.documentElement)
+  const color = (token) => css.getPropertyValue(`--edrys-${token}`).trim()
+  const hex = (token) => color(token).replace('#', '')
+  monaco.editor.defineTheme(name, {
+    base: name === 'edrys-dark' ? 'vs-dark' : 'vs',
+    inherit: true,
+    rules: [
+      { token: 'keyword', foreground: hex('keyword') },
+      { token: 'number', foreground: hex('number') },
+      { token: 'comment', foreground: hex('muted'), fontStyle: 'italic' },
+      { token: 'string', foreground: hex('on-warn-pill') },
+    ],
+    colors: {
+      'editor.background': color('bg'),
+      'editor.foreground': color('code-text'),
+      'editorLineNumber.foreground': color('line-number'),
+      'editorLineNumber.activeForeground': color('muted'),
+      'editor.lineHighlightBackground': color('code-bg'),
+      'editor.lineHighlightBorder': color('code-bg'),
+      'editor.selectionBackground': color('selection'),
+      'editorCursor.foreground': color('code-text'),
+      'editorIndentGuide.background1': color('line'),
+      'scrollbarSlider.background': color('scrollbar') + '66',
+      'scrollbarSlider.hoverBackground': color('scrollbar') + '99',
+    },
+  })
 }
 
 function applyTheme(theme) {
+  if (theme.startsWith('edrys-')) defineEdrysTheme(theme)
   monaco.editor.setTheme(theme)
-  document.body.classList.toggle('light', theme !== 'vs-dark')
 }
 
 // Deterministic hue from a string so each user gets a consistent cursor color
@@ -416,12 +450,14 @@ Edrys.onReady(() => {
     model: monaco.editor.createModel(sync ? '' : f.value, f.name === null ? cfg.language : languageOf(f.name)),
   }))
 
+  if (theme.startsWith('edrys-')) defineEdrysTheme(theme)
   editor = monaco.editor.create(document.getElementById('editor'), {
     model: null,
     theme,
     readOnly: cfg.readOnly === true,
     automaticLayout: true,
-    fontSize: 14,
+    fontFamily: "'JetBrains Mono Variable', ui-monospace, monospace",
+    fontSize: 13,
     minimap: { enabled: false },
     scrollBeyondLastLine: false,
     // Room for the peer name label, which floats above the caret on line 1.
@@ -437,10 +473,13 @@ Edrys.onReady(() => {
   })
 
   applyTheme(theme)
-  // auto: keep following the device when its light/dark setting changes
+  // auto: keep following the classroom when its theme changes
   if (theme !== cfg.theme) {
+    Edrys.onTheme?.(() => applyTheme(resolveTheme()))
     darkScheme?.addEventListener('change', () => applyTheme(resolveTheme()))
   }
+  // Monaco measures its font once: again when the module font has loaded
+  document.fonts?.load("13px 'JetBrains Mono Variable'").then(() => monaco.editor.remeasureFonts())
 
   if (isMultiFile()) initTabs()
   else showLanguage(cfg.language)

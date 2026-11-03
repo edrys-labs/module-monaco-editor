@@ -36,7 +36,7 @@ All fields are optional; empty ones fall back to their defaults.
 | `value` | string | `""` | Initial code pre-loaded into the editor. Also used as the reset target. With `synchronize`, it only seeds the room's shared code once: changing it later does not replace code already in the room. Press Reset, or use a new `editorId`. |
 | `runCommand` | string | `"execute"` | Message subject sent to other modules when Execute is clicked. |
 | `language` | string | `"cpp"` | Editor language. Any Monaco-supported language is valid (e.g. `python`, `javascript`, `rust`). |
-| `theme` | string | `"auto"` | Editor color theme: `auto` (follows each device's dark/light preference), `vs-dark` or `vs-light`. |
+| `theme` | string | `"auto"` | Editor color theme: `auto` (follows the classroom's light or dark theme, in its colors), `vs-dark` or `vs-light` (Monaco's own themes). |
 | `synchronize` | boolean | `false` | Share one document across all peers in the room, edited in real time (CRDT). Without it, each peer edits its own copy. |
 | `readOnly` | boolean | `false` | Make the editor read-only for all roles. |
 | `showLanguageSelector` | boolean | `false` | Show a language dropdown to teachers and stations. With `synchronize`, a change applies to everyone. |

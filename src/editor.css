@@ -7,34 +7,14 @@ body {
   margin: 0;
   max-width: unset;
   overflow: hidden;
-  /* theme tokens — toggled by applyTheme() via body.light class */
-  --bar-bg:          #1e1e1e;
-  --bar-border:      #333;
-  --bar-text:        #ccc;
-  --bar-muted:       #888;
-  --btn-reset-bg:    #3a3a3a;
-  --btn-reset-hover: #4a4a4a;
-  --sel-bg:          #2d2d2d;
-  --sel-border:      #555;
-}
-
-body.light {
-  --bar-bg:          #f3f3f3;
-  --bar-border:      #ddd;
-  --bar-text:        #333;
-  --bar-muted:       #888;
-  --btn-reset-bg:    #e0e0e0;
-  --btn-reset-hover: #d0d0d0;
-  --sel-bg:          #fff;
-  --sel-border:      #bbb;
 }
 
 /* ── Editor fills viewport above control bar (and below the tabs) ── */
 #editor {
   position: fixed;
-  inset: 0 0 44px 0;
+  inset: 0 0 48px 0;
 }
-body.multi-file #editor { top: 32px; }
+body.multi-file #editor { top: 36px; }
 
 /* ── File tabs (multi-file mode) ── */
 #tabs {
@@ -42,12 +22,12 @@ body.multi-file #editor { top: 32px; }
   top: 0;
   left: 0;
   right: 0;
-  height: 32px;
+  height: 36px;
   display: flex;
   overflow-x: auto;
   scrollbar-width: thin;
-  background: var(--bar-bg);
-  border-bottom: 1px solid var(--bar-border);
+  background: var(--edrys-bg);
+  border-bottom: 1px solid var(--edrys-line);
   z-index: 1000;
 }
 
@@ -56,12 +36,10 @@ body.multi-file #editor { top: 32px; }
   max-width: 200px;
   margin: 0;
   padding: 0 14px;
-  font-size: 12px;
-  font-family: monospace;
-  color: var(--bar-muted);
+  font: 400 12px var(--edrys-mono);
+  color: var(--edrys-muted);
   background: transparent;
   border: none;
-  border-right: 1px solid var(--bar-border);
   border-bottom: 2px solid transparent;
   border-radius: 0;
   overflow: hidden;
@@ -69,76 +47,44 @@ body.multi-file #editor { top: 32px; }
   white-space: nowrap;
   cursor: pointer;
 }
-#tabs [role="tab"]:hover { color: var(--bar-text); }
+#tabs [role="tab"]:hover:not(:disabled) {
+  background: transparent;
+  color: var(--edrys-heading);
+}
 #tabs [role="tab"][aria-selected="true"] {
-  color: var(--bar-text);
-  background: var(--sel-bg);
-  border-bottom-color: #0e639c;
+  color: var(--edrys-heading);
+  font-weight: 600;
+  border-bottom-color: var(--edrys-primary);
 }
 
-/* ── Control bar ── */
+/* ── Control bar (edrys-footer) ── */
 #controls {
   position: fixed;
   bottom: 0;
   left: 0;
   right: 0;
-  height: 44px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 10px;
-  background: var(--bar-bg);
-  border-top: 1px solid var(--bar-border);
+  height: 48px;
   z-index: 1000;
-  transition: background 0.15s, border-color 0.15s;
 }
 
-#controls button {
-  padding: 4px 14px;
-  font-size: 12px;
-  font-family: inherit;
-  cursor: pointer;
-  border: none;
-  border-radius: 3px;
-  transition: background 0.1s;
-}
 #controls button .oi {
-  font-size: 0.9em;
-  margin-right: 0.2em;
+  font-size: 0.85em;
+  margin-right: 0.25em;
 }
-
-#btn-execute {
-  background: #0e639c;
-  color: #fff;
-}
-#btn-execute:hover  { background: #1177bb; }
-#btn-execute:active { background: #0a5080; }
-
-#btn-reset {
-  background: var(--btn-reset-bg);
-  color: var(--bar-text);
-}
-#btn-reset:hover { background: var(--btn-reset-hover); }
 
 /* Language selector — teachers and stations, with showLanguageSelector */
 #lang-select {
+  height: 30px;
+  padding: 0 10px;
   font-size: 12px;
-  font-family: inherit;
-  padding: 3px 6px;
-  background: var(--sel-bg);
-  color: var(--bar-text);
-  border: 1px solid var(--sel-border);
-  border-radius: 3px;
   cursor: pointer;
 }
 
 /* Language badge — everyone without the selector */
 #lang-badge {
-  font-size: 11px;
-  color: var(--bar-muted);
-  font-family: monospace;
+  font: 400 12px var(--edrys-mono);
+  color: var(--edrys-muted);
   user-select: none;
-  letter-spacing: 0.03em;
 }
 
 /* Push the language (selector or badge, only one is shown) to the far right */
@@ -147,15 +93,15 @@ body.multi-file #editor { top: 32px; }
 
 /* Sync indicator dot */
 #sync-dot {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  background: #4caf50;
+  background: var(--edrys-ok);
   flex-shrink: 0;
   transition: background 0.2s;
 }
-#sync-dot.syncing { background: #ff9800; }
-#sync-dot.local   { background: #6b6b6b; }
+#sync-dot.syncing { background: var(--edrys-warn); }
+#sync-dot.local   { background: var(--edrys-muted); }
 
 /* Collaborative cursors (y-monaco) */
 
