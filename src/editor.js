@@ -135,58 +135,42 @@ function cursorColors(name) {
   return { color: `hsl(${hue}, 70%, 55%)`, colorLight: `hsl(${hue}, 70%, 85%)` }
 }
 
-// Peer names are raw identities: a base64 ECDSA key with a `_xxxxx` session
-// suffix, or a plain name for stations. Mirrors edrys's getShortPeerID() so the
-// caret label matches the rooms list: first 4 key bytes as hex.
-function shortPeerName(rawName) {
-  const sepIdx = rawName.lastIndexOf('_')
-  const base = sepIdx > 0 ? rawName.slice(0, sepIdx) : rawName
-  // Only decode if it looks like a key; atob accepts text like "Station Foo"
-  // and would turn it into hex gibberish.
-  if (!/^[A-Za-z0-9+/]{40,}={0,2}$/.test(base)) return base.slice(0, 16)
-  try {
-    const bytes = Uint8Array.from(atob(base), (c) => c.charCodeAt(0))
-    return Array.from(bytes.slice(0, 4))
-      .map((b) => b.toString(16).padStart(2, '0'))
-      .join('')
-  } catch {
-    // Not a key (e.g. "Station CxQGEp") — keep it readable.
-    return base.slice(0, 16)
-  }
+// A caret label lands in a CSS string. Awareness state is whatever the peer chose
+// to publish, so everything but plain characters is escaped: a peer can't add
+// declarations (e.g. a tracking background-image), and any script still shows.
+function cssString(text) {
+  return Array.from(text)
+    .slice(0, 32)
+    .join('')
+    .replace(/[^\p{L}\p{N} ._-]/gu, (c) => `\\${c.codePointAt(0).toString(16)} `)
 }
 
 // y-monaco tags decorations `yRemoteSelection-<clientID>` but never applies the
-// peer's colour. Inject one rule set per client from its awareness `user.name`.
-const cursorStyleEl = document.createElement('style')
-document.head.appendChild(cursorStyleEl)
-const styledClients = new Set()
+// peer's colour. Inject one rule set per client from its awareness `user`.
+const cursorStyles = new Map()
 
 function ensureCursorStyle(clientID, user) {
-  // Latch only once `user` has arrived: awareness merges field-by-field, so
-  // `selection` can land first and would pin the peer as unnamed forever.
-  if (!user || styledClients.has(clientID)) return
-  styledClients.add(clientID)
-  // Awareness state is whatever the peer chose to publish, and these strings
-  // land in CSS: derive the colour here and keep only plain name characters,
-  // so a peer can't inject declarations (e.g. a tracking background-image).
-  const rawName = String(user.name || 'anon')
-  const { color, colorLight } = cursorColors(rawName)
-  const name = shortPeerName(rawName).replace(/[^\w .-]/g, '') || 'anon'
-  // !important: Monaco's theme rules outspecify these single-class selectors
-  // and would leave every caret the default orange.
-  const rules = [
-    `.yRemoteSelection-${clientID} { background-color: ${colorLight} !important; }`,
-    `.yRemoteSelectionHead-${clientID} { border-left-color: ${color} !important; }`,
-    `.yRemoteSelectionHead-${clientID}::before { background-color: ${color} !important; content: "${name}" !important; }`,
-  ]
-  for (const rule of rules) {
-    try {
-      cursorStyleEl.sheet.insertRule(rule, cursorStyleEl.sheet.cssRules.length)
-    } catch (e) {
-      // A malformed name would otherwise abort the loop, unstyling the rest.
-      console.warn('cursor style rule rejected:', rule, e)
-    }
+  // Awareness merges field-by-field, so `selection` can land before `user`.
+  if (!user) return
+  const name = String(user.name || 'anon')
+  const id = String(user.id || name)
+  let style = cursorStyles.get(clientID)
+  if (style && style.name === name && style.id === id) return
+  if (!style) {
+    style = { el: document.head.appendChild(document.createElement('style')) }
+    cursorStyles.set(clientID, style)
   }
+  style.name = name
+  style.id = id
+  // The colour comes from the ID, so a rename doesn't change it. !important:
+  // Monaco's theme rules outspecify these single-class selectors and would
+  // leave every caret the default orange.
+  const { color, colorLight } = cursorColors(id)
+  style.el.textContent = `
+    .yRemoteSelection-${clientID} { background-color: ${colorLight} !important; }
+    .yRemoteSelectionHead-${clientID} { border-left-color: ${color} !important; }
+    .yRemoteSelectionHead-${clientID}::before { background-color: ${color} !important; content: "${cssString(name)}" !important; }
+  `
 }
 
 // ─── Language ─────────────────────────────────────────────────────────────────
@@ -338,8 +322,16 @@ function initSync() {
   let awareness = null
   try {
     awareness = Edrys.getState(stateKey('cursors'), 'Awareness')
-    // Only the name: every peer derives the caret colour from it.
-    awareness.setLocalStateField('user', { name: Edrys.username || 'anon' })
+    // Every peer derives the caret colour from the ID.
+    let published
+    const publishUser = () => {
+      const name = Edrys.liveUser?.username || Edrys.liveUser?.displayName || Edrys.username || 'anon'
+      if (name === published) return
+      published = name
+      awareness.setLocalStateField('user', { name, id: Edrys.username || 'anon' })
+    }
+    publishUser()
+    Edrys.onUpdate(publishUser)
   } catch (_) {
     awareness = null
   }
