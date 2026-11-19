@@ -276,14 +276,19 @@ function initTabs() {
   document.body.classList.add('multi-file')
 }
 
-// Green: everyone in the room edits this code. Grey: each peer has its own copy.
-// The label carries the state for tooltips and screen readers, not just colour.
-function showSyncStatus(sync) {
-  const dot = document.getElementById('sync-dot')
-  const label = sync ? 'Shared: everyone in this room edits this code' : 'Local only: each person edits their own copy, kept in their browser'
-  dot.classList.toggle('local', !sync)
-  dot.title = label
-  dot.setAttribute('aria-label', label)
+// The mode as a pill in the control bar, as in the other edrys modules:
+// "shared" (green), "local only" (grey), or "not saved in this browser"
+// (amber) when the browser refused to keep the local copy.
+function showSyncStatus(sync, unsaved = false) {
+  const badge = document.getElementById('sync-badge')
+  const [text, state, title] = sync
+    ? ['shared', 'ok', 'Shared: everyone in this room edits this code']
+    : unsaved
+      ? ['not saved in this browser', 'warn', 'Your copy could not be saved in this browser (storage full or blocked)']
+      : ['local only', '', 'Local only: your own copy, kept in this browser']
+  badge.textContent = text
+  badge.className = `edrys-pill ${state}`.trim()
+  badge.title = title
 }
 
 // ─── Sync initialization ──────────────────────────────────────────────────────
@@ -348,14 +353,14 @@ function initSync() {
     styleKnownClients()
   }
 
-  // Briefly orange when edits arrive from other peers (not our own typing).
-  const dot = document.getElementById('sync-dot')
+  // The badge's dot is briefly amber when edits arrive from other peers (not our own typing).
+  const badge = document.getElementById('sync-badge')
   let flashTimer = null
   const flash = (event) => {
     if (event.transaction.local) return
-    dot.classList.add('syncing')
+    badge.classList.add('syncing')
     clearTimeout(flashTimer)
-    flashTimer = setTimeout(() => dot.classList.remove('syncing'), 400)
+    flashTimer = setTimeout(() => badge.classList.remove('syncing'), 400)
   }
 
   // A file's Y.Text can be replaced: peers that open the editor before seeing
@@ -440,10 +445,10 @@ function bindLocal(file) {
     file.saveTimer = null
     try {
       Edrys.setItem(localKey(file), JSON.stringify({ start: file.value, code: file.model.getValue() }))
-      document.getElementById('save-note').hidden = true
+      showSyncStatus(false)
     } catch (error) {
       console.warn('Could not save the local copy:', error)
-      document.getElementById('save-note').hidden = false
+      showSyncStatus(false, true)
     }
   }
   file.model.onDidChangeContent(() => {

@@ -91,24 +91,13 @@ body.multi-file #editor { top: 36px; }
 #lang-select,
 #lang-badge { margin-left: auto; }
 
-/* Local mode: the browser refused to store this person's copy */
-#save-note {
-  font-size: 12px;
-  color: var(--edrys-warn);
-}
-#save-note[hidden] { display: none; }
-
-/* Sync indicator dot */
-#sync-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--edrys-ok);
+/* Sync state pill (.edrys-pill from edrys-module.css) */
+#sync-badge {
   flex-shrink: 0;
-  transition: background 0.2s;
+  white-space: nowrap;
 }
-#sync-dot.syncing { background: var(--edrys-warn); }
-#sync-dot.local   { background: var(--edrys-muted); }
+#sync-badge::before { transition: background 0.2s; }
+#sync-badge.syncing::before { background: var(--edrys-warn); }
 
 /* Collaborative cursors (y-monaco) */
 

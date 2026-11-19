@@ -52,7 +52,8 @@ Without `synchronize`, each person's code (every file, in multi-file mode) is sa
 class and room, so a reload or a room change does not lose it. It stays in that browser only: another device
 or a private window starts from the configured code. When the teacher changes `value` (or a file's code), the
 saved copies are dropped and everyone starts from the new code. With `synchronize`, the saved copy is not used.
-If the browser refuses to store the copy (storage full or blocked), the editor shows "Not saved in this browser".
+The pill in the control bar shows the mode: *shared* or *local only*, and *not saved in this browser* when the
+browser refuses to store the copy (storage full or blocked).
 
 The same fields can be set per role in `studentConfig`, `teacherConfig` or `stationConfig`, which override
 `config` for that role. For example, `{ "readOnly": true }` as `studentConfig` lets only teachers and stations
