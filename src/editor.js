@@ -280,7 +280,7 @@ function initTabs() {
 // The label carries the state for tooltips and screen readers, not just colour.
 function showSyncStatus(sync) {
   const dot = document.getElementById('sync-dot')
-  const label = sync ? 'Shared: everyone in this room edits this code' : 'Local only: each person edits their own copy'
+  const label = sync ? 'Shared: everyone in this room edits this code' : 'Local only: each person edits their own copy, kept in their browser'
   dot.classList.toggle('local', !sync)
   dot.title = label
   dot.setAttribute('aria-label', label)
@@ -413,6 +413,47 @@ function execute() {
   Edrys.sendMessage(cfg.runCommand, code)
 }
 
+// ─── Local copy ───────────────────────────────────────────────────────────────
+
+// Without synchronize, each person's own code is kept in their browser (per
+// class and room, by Edrys.setItem), so a reload or a room change does not
+// lose it. Stored with the configured start code: when the teacher changes
+// that, the old copy is dropped and the new start code shows. Never used
+// with synchronize, where the room's shared text holds the code.
+function localKey(file) {
+  return `${textKey(file)}-local`
+}
+
+function restoreLocal(file) {
+  try {
+    const saved = JSON.parse(Edrys.getItem(localKey(file)))
+    if (saved && saved.start === file.value && typeof saved.code === 'string') return saved.code
+  } catch (error) {
+    console.warn('Could not restore the local copy:', error)
+  }
+  return file.value
+}
+
+function bindLocal(file) {
+  const save = () => {
+    clearTimeout(file.saveTimer)
+    file.saveTimer = null
+    try {
+      Edrys.setItem(localKey(file), JSON.stringify({ start: file.value, code: file.model.getValue() }))
+      document.getElementById('save-note').hidden = true
+    } catch (error) {
+      console.warn('Could not save the local copy:', error)
+      document.getElementById('save-note').hidden = false
+    }
+  }
+  file.model.onDidChangeContent(() => {
+    clearTimeout(file.saveTimer)
+    file.saveTimer = setTimeout(save, 500)
+  })
+  // a reload within the debounce still keeps the last keystrokes
+  window.addEventListener('pagehide', () => file.saveTimer && save())
+}
+
 // Restores every file to its configured code.
 function reset() {
   if (cfg.synchronize === true) {
@@ -436,11 +477,13 @@ Edrys.onReady(() => {
   const theme = resolveTheme()
 
   // Models start empty: with synchronize the shared text fills them.
+  // Without it, each starts from this person's saved copy, or the configured code.
   const sync = cfg.synchronize === true
   files = (configuredFiles() || [{ name: null, value: cfg.value }]).map((f) => ({
     ...f,
-    model: monaco.editor.createModel(sync ? '' : f.value, f.name === null ? cfg.language : languageOf(f.name)),
+    model: monaco.editor.createModel(sync ? '' : restoreLocal(f), f.name === null ? cfg.language : languageOf(f.name)),
   }))
+  if (!sync) files.forEach(bindLocal)
 
   if (theme.startsWith('edrys-')) defineEdrysTheme(theme)
   editor = monaco.editor.create(document.getElementById('editor'), {

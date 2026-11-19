@@ -37,7 +37,7 @@ All fields are optional; empty ones fall back to their defaults.
 | `runCommand` | string | `"execute"` | Message subject sent to other modules when Execute is clicked. |
 | `language` | string | `"cpp"` | Editor language. Any Monaco-supported language is valid (e.g. `python`, `javascript`, `rust`). |
 | `theme` | string | `"auto"` | Editor color theme: `auto` (follows the classroom's light or dark theme, in its colors), `vs-dark` or `vs-light` (Monaco's own themes). |
-| `synchronize` | boolean | `false` | Share one document across all peers in the room, edited in real time (CRDT). Without it, each peer edits its own copy. |
+| `synchronize` | boolean | `false` | Share one document across all peers in the room, edited in real time (CRDT). Without it, each peer edits its own copy, kept in their browser; see [Local copies](#local-copies). |
 | `readOnly` | boolean | `false` | Make the editor read-only for all roles. |
 | `showLanguageSelector` | boolean | `false` | Show a language dropdown to teachers and stations. With `synchronize`, a change applies to everyone. |
 | `editorId` | string | `"default"` | Unique namespace for shared state. **Required when using multiple editors in the same room** — set a different value on each instance (e.g. `"editor1"`, `"editor2"`). |
@@ -45,6 +45,14 @@ All fields are optional; empty ones fall back to their defaults.
 
 Every boolean is off by default, as in the other Edrys modules, because the Edrys settings form saves `false`
 for each checkbox you leave unticked. **Collaborative editing needs `synchronize: true`**.
+
+### Local copies
+
+Without `synchronize`, each person's code (every file, in multi-file mode) is saved in their browser, once per
+class and room, so a reload or a room change does not lose it. It stays in that browser only: another device
+or a private window starts from the configured code. When the teacher changes `value` (or a file's code), the
+saved copies are dropped and everyone starts from the new code. With `synchronize`, the saved copy is not used.
+If the browser refuses to store the copy (storage full or blocked), the editor shows "Not saved in this browser".
 
 The same fields can be set per role in `studentConfig`, `teacherConfig` or `stationConfig`, which override
 `config` for that role. For example, `{ "readOnly": true }` as `studentConfig` lets only teachers and stations

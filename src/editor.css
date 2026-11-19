@@ -91,6 +91,13 @@ body.multi-file #editor { top: 36px; }
 #lang-select,
 #lang-badge { margin-left: auto; }
 
+/* Local mode: the browser refused to store this person's copy */
+#save-note {
+  font-size: 12px;
+  color: var(--edrys-warn);
+}
+#save-note[hidden] { display: none; }
+
 /* Sync indicator dot */
 #sync-dot {
   width: 8px;
