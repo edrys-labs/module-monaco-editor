@@ -19,37 +19,93 @@
         'config': {
           'editorId': {
             'type': 'string',
-            'hint': 'Unique ID to namespace shared state — set different values when using multiple editors in the same room'
+            'label': { 'en': 'Editor ID', 'de': 'Editor-ID', 'uk': 'ID редактора', 'ar': 'معرّف المحرر', 'es': 'ID del editor' },
+            'hint': {
+              'en': 'Unique ID to namespace shared state — set different values when using multiple editors in the same room',
+              'de': 'Eindeutige ID für den geteilten Zustand — bei mehreren Editoren im selben Raum jeweils einen anderen Wert setzen',
+              'uk': 'Унікальний ID для спільного стану — задайте різні значення, якщо в одній кімнаті кілька редакторів',
+              'ar': 'معرّف فريد للحالة المشتركة — استخدم قيمًا مختلفة عند وجود عدة محررات في الغرفة نفسها',
+              'es': 'ID único para el estado compartido — usa valores distintos si hay varios editores en la misma sala'
+            }
           },
           'value': {
             'type': 'code-area',
-            'hint': 'Initial code shown in the editor'
+            'label': { 'en': 'Start code', 'de': 'Startcode', 'uk': 'Початковий код', 'ar': 'الكود الأولي', 'es': 'Código inicial' },
+            'hint': {
+              'en': 'Initial code shown in the editor',
+              'de': 'Startcode im Editor',
+              'uk': 'Початковий код у редакторі',
+              'ar': 'الكود الأولي المعروض في المحرر',
+              'es': 'Código inicial que muestra el editor'
+            }
           },
           'runCommand': {
             'type': 'string',
-            'hint': 'Message subject sent when Execute is clicked (default: execute)'
+            'label': { 'en': 'Run command', 'de': 'Ausführen-Befehl', 'uk': 'Команда запуску', 'ar': 'أمر التشغيل', 'es': 'Comando de ejecución' },
+            'hint': {
+              'en': 'Message subject sent when Execute is clicked (default: execute)',
+              'de': 'Betreff der Nachricht, die Ausführen sendet (Standard: execute)',
+              'uk': 'Тема повідомлення, яке надсилає кнопка Виконати (типово: execute)',
+              'ar': 'موضوع الرسالة المرسلة عند النقر على تنفيذ (الافتراضي: execute)',
+              'es': 'Asunto del mensaje que envía Ejecutar (por defecto: execute)'
+            }
           },
           'language': {
             'type': 'combobox',
+            'label': { 'en': 'Programming language', 'de': 'Programmiersprache', 'uk': 'Мова програмування', 'ar': 'لغة البرمجة', 'es': 'Lenguaje de programación' },
             'options': ['cpp', 'c', 'python', 'javascript', 'typescript', 'java', 'csharp', 'go', 'rust', 'bash', 'sql', 'html', 'css', 'json', 'yaml', 'markdown', 'plaintext'],
-            'hint': 'Editor language (default: cpp); any Monaco language id works'
+            'hint': {
+              'en': 'Editor language (default: cpp); any Monaco language id works',
+              'de': 'Programmiersprache des Editors (Standard: cpp); jede Monaco-Sprach-ID geht',
+              'uk': 'Мова програмування редактора (типово: cpp); підходить будь-який ID мови Monaco',
+              'ar': 'لغة البرمجة في المحرر (الافتراضي: cpp)؛ يعمل أي معرّف لغة في Monaco',
+              'es': 'Lenguaje del editor (por defecto: cpp); vale cualquier id de lenguaje de Monaco'
+            }
           },
           'theme': {
             'type': 'radio-button',
+            'label': { 'en': 'Editor theme', 'de': 'Editor-Design', 'uk': 'Тема редактора', 'ar': 'مظهر المحرر', 'es': 'Tema del editor' },
             'options': ['auto', 'vs-light', 'vs-dark'],
-            'hint': 'Editor colours; auto follows the light or dark theme of the classroom'
+            'hint': {
+              'en': 'Editor colours; auto follows the light or dark theme of the classroom',
+              'de': 'Farben des Editors; auto folgt dem hellen oder dunklen Design des Klassenraums',
+              'uk': 'Кольори редактора; auto відповідає світлій або темній темі класу',
+              'ar': 'ألوان المحرر؛ auto يتبع المظهر الفاتح أو الداكن للفصل',
+              'es': 'Colores del editor; auto sigue el tema claro u oscuro del aula'
+            }
           },
           'synchronize': {
             'type': 'boolean',
-            'hint': 'Share one document across all peers in the room; otherwise each peer edits its own copy'
+            'label': { 'en': 'Synchronize', 'de': 'Synchronisieren', 'uk': 'Синхронізувати', 'ar': 'مزامنة', 'es': 'Sincronizar' },
+            'hint': {
+              'en': 'Share one document across all peers in the room; otherwise each peer edits its own copy',
+              'de': 'Ein gemeinsames Dokument für alle im Raum; sonst bearbeitet jede Person ihre eigene Kopie',
+              'uk': 'Один спільний документ для всіх у кімнаті; інакше кожен редагує власну копію',
+              'ar': 'مستند واحد مشترك لكل من في الغرفة؛ وإلا يحرر كل شخص نسخته الخاصة',
+              'es': 'Un documento compartido por todos en la sala; si no, cada persona edita su propia copia'
+            }
           },
           'readOnly': {
             'type': 'boolean',
-            'hint': 'Make the editor read-only for everyone'
+            'label': { 'en': 'Read only', 'de': 'Schreibgeschützt', 'uk': 'Лише читання', 'ar': 'للقراءة فقط', 'es': 'Solo lectura' },
+            'hint': {
+              'en': 'Make the editor read-only for everyone',
+              'de': 'Editor für alle schreibgeschützt',
+              'uk': 'Редактор лише для читання для всіх',
+              'ar': 'جعل المحرر للقراءة فقط للجميع',
+              'es': 'Editor de solo lectura para todos'
+            }
           },
           'showLanguageSelector': {
             'type': 'boolean',
-            'hint': 'Let teachers and stations change the language for everyone'
+            'label': { 'en': 'Show language selector', 'de': 'Sprachauswahl anzeigen', 'uk': 'Показати вибір мови', 'ar': 'إظهار اختيار اللغة', 'es': 'Mostrar selector de lenguaje' },
+            'hint': {
+              'en': 'Let teachers and stations change the language for everyone',
+              'de': 'Lehrkräfte und Stationen dürfen die Programmiersprache für alle ändern',
+              'uk': 'Викладачі та станції можуть змінювати мову програмування для всіх',
+              'ar': 'السماح للمعلمين والمحطات بتغيير لغة البرمجة للجميع',
+              'es': 'Docentes y estaciones pueden cambiar el lenguaje para todos'
+            }
           }
         }
       }"
