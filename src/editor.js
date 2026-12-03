@@ -3,6 +3,7 @@ import * as monaco from 'monaco-editor'
 // which makes an end-of-text caret follow other peers' typing. See the PATCH
 // comment in that file.
 import { MonacoBinding } from './y-monaco-patched.js'
+import { t, translatePage } from './i18n.js'
 
 import JSONWorker from 'url:monaco-editor/esm/vs/language/json/json.worker.js'
 import CSSWorker from 'url:monaco-editor/esm/vs/language/css/css.worker.js'
@@ -279,16 +280,15 @@ function initTabs() {
 // The mode as a pill in the control bar, as in the other edrys modules:
 // "shared" (green), "local only" (grey), or "not saved in this browser"
 // (amber) when the browser refused to keep the local copy.
+let syncStatus = [false, false] // kept to redraw the pill on a language change
+
 function showSyncStatus(sync, unsaved = false) {
+  syncStatus = [sync, unsaved]
   const badge = document.getElementById('sync-badge')
-  const [text, state, title] = sync
-    ? ['shared', 'ok', 'Shared: everyone in this room edits this code']
-    : unsaved
-      ? ['not saved in this browser', 'warn', 'Your copy could not be saved in this browser (storage full or blocked)']
-      : ['local only', '', 'Local only: your own copy, kept in this browser']
-  badge.textContent = text
+  const [key, state] = sync ? ['shared', 'ok'] : unsaved ? ['unsaved', 'warn'] : ['local', '']
+  badge.textContent = t(key)
   badge.className = `edrys-pill ${state}`.trim()
-  badge.title = title
+  badge.title = t(`${key}Title`)
 }
 
 // ─── Sync initialization ──────────────────────────────────────────────────────
@@ -529,6 +529,11 @@ Edrys.onReady(() => {
   if (sync) initSync()
 
   showSyncStatus(sync)
+  translatePage()
+  Edrys.onLanguage?.(() => {
+    translatePage()
+    showSyncStatus(...syncStatus)
+  })
   applyRoleUI()
   initLanguageUI()
 

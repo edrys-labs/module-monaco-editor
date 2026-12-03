@@ -82,18 +82,19 @@
 
   <body>
     <!-- Multi-file mode only: one tab per entry of the `file` config -->
-    <div id="tabs" role="tablist" aria-label="Files" hidden></div>
+    <!-- data-i18n / data-i18n-label: replaced by i18n.js in the user's language -->
+    <div id="tabs" role="tablist" aria-label="Files" data-i18n-label="files" hidden></div>
     <div id="editor"></div>
 
     <div id="controls" class="edrys-footer">
       <button id="btn-execute" class="primary">
-        <span class="oi" data-glyph="media-play" aria-hidden="true"></span> Execute
+        <span class="oi" data-glyph="media-play" aria-hidden="true"></span> <span data-i18n="execute">Execute</span>
       </button>
       <button id="btn-reset" hidden>
-        <span class="oi" data-glyph="reload" aria-hidden="true"></span> Reset
+        <span class="oi" data-glyph="reload" aria-hidden="true"></span> <span data-i18n="reset">Reset</span>
       </button>
 
-      <select id="lang-select" aria-label="Language" hidden>
+      <select id="lang-select" aria-label="Language" data-i18n-label="language" hidden>
         <option value="cpp">C++</option>
         <option value="c">C</option>
         <option value="python">Python</option>
@@ -110,7 +111,7 @@
         <option value="json">JSON</option>
         <option value="yaml">YAML</option>
         <option value="markdown">Markdown</option>
-        <option value="plaintext">Plain Text</option>
+        <option value="plaintext" data-i18n="plaintext">Plain Text</option>
       </select>
 
       <span id="lang-badge"></span>
